@@ -1,6 +1,6 @@
 # Check one country's portal-prod collections against portal.odcs.json, read-only.
 #
-#   cd ../peskas.kenya.data.pipeline   # or zanzibar, mozambique
+#   cd ../peskas.kenya.data.pipeline   # or zanzibar, mozambique, timor
 #   Rscript ../peskas-context/dictionary/prod_check.R
 #   Rscript prod_check.R peskas.kenya.data.pipeline   # in the pipeline's CI, after export_portal()
 #
@@ -24,6 +24,12 @@ url <- conf$storage$mongodb$connection_strings$main
 args <- commandArgs(trailingOnly = FALSE)
 here <- dirname(normalizePath(sub("^--file=", "", args[grep("^--file=", args)])))
 contract <- jsonlite::read_json(file.path(here, "portal.odcs.json"))
+server <- Filter(function(s) s$server == conf$country, contract$servers)
+if (!length(server)) stop("No server for ", conf$country, " in portal.odcs.json")
+absent <- unlist(lapply(
+  Filter(function(p) p$property == "absentMeasures", server[[1]]$customProperties),
+  `[[`, "value"
+))
 
 problems <- character()
 for (collection in contract$schema) {
@@ -53,10 +59,12 @@ for (collection in contract$schema) {
     field <- measured[[1]]$name
     declared <- vapply(measured[[1]]$enum, `[[`, "", "value")
     found <- unlist(m$distinct(field, '{"type":{"$ne":"metadata"}}'))
-    if (!setequal(found, declared)) {
+    extra <- setdiff(found, declared)
+    missing <- setdiff(declared, c(found, absent))
+    if (length(extra) || length(missing)) {
       problems <- c(problems, sprintf(
         "%s: %s in the data only: %s; in the contract only: %s", name, field,
-        toString(setdiff(found, declared)), toString(setdiff(declared, found))
+        toString(extra), toString(missing)
       ))
     }
   }

@@ -8,7 +8,7 @@
   "domain": "small-scale fisheries",
   "description": {
     "purpose": "Monthly summaries of small-scale fishing activity per district, written by each country's pipeline for its Peskas dashboard.",
-    "usage": "Written by peskas.coasts export_portal() after summarize_data(), every 2 days in Kenya and Mozambique and every 4 days in Zanzibar. Read by peskas.dashboard and, through the dashboard's /api/askfish routes, by AskFish. The metrics are defined in metrics.json.",
+    "usage": "Written by peskas.coasts export_portal() after summarize_data(), every 2 days in Kenya, Mozambique and Timor-Leste and every 4 days in Zanzibar. Read by peskas.dashboard and, through the dashboard's /api/askfish routes, by AskFish. The metrics are defined in metrics.json.",
     "limitations": "Built from validated landings only. Recorded figures describe the surveyed landings, not the whole fleet; estimated figures scale them up to all the boats of a district."
   },
   "servers": [
@@ -86,6 +86,41 @@
           "value": "MZN"
         }
       ]
+    },
+    {
+      "server": "timor",
+      "type": "custom",
+      "database": "portal-prod",
+      "environment": "prod",
+      "description": "Timor-Leste's dashboard (not yet published). MAF enumerators survey landings; catch weight comes from fish number per length class (FishBase length-weight); revenue is recorded per landing, so a species price comes only from trips that landed that species alone. Districts are municipalities (GAUL level 1) with Atauro on its own. GPS tracker estimates come from Timor-Leste's own model, which raises the surveyed catch with the trips per boat its trackers recorded over the years, for every municipality and month from 2018, months without surveys included; there is no FAO ARTFISH estimate. Recorded figures from 2017-07.",
+      "customProperties": [
+        {
+          "property": "countryCode",
+          "value": "TL"
+        },
+        {
+          "property": "countryName",
+          "value": "Timor-Leste"
+        },
+        {
+          "property": "iso3",
+          "value": "TLS"
+        },
+        {
+          "property": "currency",
+          "value": "USD"
+        },
+        {
+          "property": "absentMeasures",
+          "value": [
+            "sampling_rate",
+            "estimated_fishing_trips_fao",
+            "estimated_catch_tn_fao",
+            "estimated_revenue_fao"
+          ],
+          "description": "Measures this country never fills: it has no FAO ARTFISH estimate, and its model gives no tracked share of the fleet."
+        }
+      ]
     }
   ],
   "schema": [
@@ -104,7 +139,7 @@
           "logicalType": "string",
           "required": true,
           "businessName": "district",
-          "description": "District: the official GAUL level 2 name. Districts are matched by name, never by code.",
+          "description": "District: the official GAUL level 2 name; in Timor-Leste, the municipality's GAUL level 1 name, with Atauro on its own. Districts are matched by name, never by code.",
           "synonyms": [
             {
               "synonym": "district"
@@ -213,7 +248,7 @@
           "logicalType": "string",
           "required": true,
           "businessName": "district",
-          "description": "District: the official GAUL level 2 name. Districts are matched by name, never by code.",
+          "description": "District: the official GAUL level 2 name; in Timor-Leste, the municipality's GAUL level 1 name, with Atauro on its own. Districts are matched by name, never by code.",
           "synonyms": [
             {
               "synonym": "district"
@@ -311,7 +346,7 @@
         {
           "property": "caveats",
           "value": [
-            "A district-month with no landings has no row or a null value: it is a gap in data collection, not zero fishing."
+            "A district-month with no landings has no row or a null value: it is a gap in data collection, not zero fishing. In Timor-Leste such a month can still carry the model's estimates."
           ]
         }
       ]
@@ -331,7 +366,7 @@
           "logicalType": "string",
           "required": true,
           "businessName": "district",
-          "description": "District: the official GAUL level 2 name. Districts are matched by name, never by code.",
+          "description": "District: the official GAUL level 2 name; in Timor-Leste, the municipality's GAUL level 1 name, with Atauro on its own. Districts are matched by name, never by code.",
           "synonyms": [
             {
               "synonym": "district"
@@ -389,7 +424,7 @@
           "primaryKeyPosition": 4,
           "logicalType": "string",
           "required": true,
-          "description": "n_submissions, or the gear name of a metric in metrics.json (cpue for mean_cpue, rpue for mean_rpue).",
+          "description": "n_submissions, or a metric's short name (cpue for mean_cpue, rpue for mean_rpue), the gear key of that metric in metrics.json.",
           "enum": [
             {
               "value": "n_submissions"
@@ -432,7 +467,7 @@
           "logicalType": "string",
           "required": true,
           "businessName": "district",
-          "description": "District: the official GAUL level 2 name. Districts are matched by name, never by code.",
+          "description": "District: the official GAUL level 2 name; in Timor-Leste, the municipality's GAUL level 1 name, with Atauro on its own. Districts are matched by name, never by code.",
           "synonyms": [
             {
               "synonym": "district"
@@ -541,7 +576,7 @@
           "logicalType": "string",
           "required": true,
           "businessName": "district",
-          "description": "District: the official GAUL level 2 name. Districts are matched by name, never by code.",
+          "description": "District: the official GAUL level 2 name; in Timor-Leste, the municipality's GAUL level 1 name, with Atauro on its own. Districts are matched by name, never by code.",
           "synonyms": [
             {
               "synonym": "district"
@@ -652,6 +687,255 @@
       ]
     },
     {
+      "name": "habitat_summaries",
+      "physicalName": "habitat_summaries",
+      "physicalType": "collection",
+      "logicalType": "object",
+      "description": "Landings and catch and revenue rates per habitat fished and gear. Since coasts 4.30.0.",
+      "dataGranularityDescription": "One row per district, month, habitat, gear and indicator.",
+      "properties": [
+        {
+          "name": "gaul_2_name",
+          "primaryKey": true,
+          "primaryKeyPosition": 1,
+          "logicalType": "string",
+          "required": true,
+          "businessName": "district",
+          "description": "District: the official GAUL level 2 name; in Timor-Leste, the municipality's GAUL level 1 name, with Atauro on its own. Districts are matched by name, never by code.",
+          "synonyms": [
+            {
+              "synonym": "district"
+            },
+            {
+              "synonym": "county"
+            },
+            {
+              "synonym": "area"
+            }
+          ]
+        },
+        {
+          "name": "date",
+          "primaryKey": true,
+          "primaryKeyPosition": 2,
+          "logicalType": "date",
+          "required": true,
+          "businessName": "month",
+          "description": "The month, as its first day at midnight UTC. The current month is in the data while its landings come in; views stop at the last complete month.",
+          "synonyms": [
+            {
+              "synonym": "month"
+            },
+            {
+              "synonym": "date"
+            },
+            {
+              "synonym": "period"
+            }
+          ]
+        },
+        {
+          "name": "habitat",
+          "primaryKey": true,
+          "primaryKeyPosition": 3,
+          "logicalType": "string",
+          "required": true,
+          "businessName": "habitat",
+          "description": "Where the trip fished, as the survey form asks it: reef, open sea, seagrass, mangrove, shore, FAD and others; the answers differ a little between countries. Trips with no answer are left out, so Kenya's are KEFS trips only.",
+          "synonyms": [
+            {
+              "synonym": "habitat"
+            },
+            {
+              "synonym": "fishing ground"
+            },
+            {
+              "synonym": "fishing ground type"
+            }
+          ]
+        },
+        {
+          "name": "gear",
+          "primaryKey": true,
+          "primaryKeyPosition": 4,
+          "logicalType": "string",
+          "businessName": "gear",
+          "description": "Fishing gear as the survey names it; missing for trips recorded without one.",
+          "synonyms": [
+            {
+              "synonym": "gear"
+            },
+            {
+              "synonym": "fishing gear"
+            },
+            {
+              "synonym": "gear type"
+            }
+          ]
+        },
+        {
+          "name": "indicator",
+          "primaryKey": true,
+          "primaryKeyPosition": 5,
+          "logicalType": "string",
+          "required": true,
+          "description": "n_submissions, or a metric's short name (cpue for mean_cpue, rpue for mean_rpue), the gear key of that metric in metrics.json.",
+          "enum": [
+            {
+              "value": "n_submissions"
+            },
+            {
+              "value": "cpue"
+            },
+            {
+              "value": "rpue"
+            }
+          ]
+        },
+        {
+          "name": "value",
+          "logicalType": "number",
+          "description": "The measure's value; can be null."
+        }
+      ],
+      "customProperties": [
+        {
+          "property": "caveats",
+          "value": [
+            "Describes the surveyed landings: enumerators may visit some landing sites, and so some habitats, more often than others.",
+            "Only trips whose form records a habitat: Kenya's WCS forms do not ask."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "habitat_taxa_summaries",
+      "physicalName": "habitat_taxa_summaries",
+      "physicalType": "collection",
+      "logicalType": "object",
+      "description": "Recorded catch per habitat fished and taxon: what each habitat lands, and from it the nutrients of its catch. Since coasts 4.30.0.",
+      "dataGranularityDescription": "One row per district, month, habitat and taxon; only rows with catch.",
+      "properties": [
+        {
+          "name": "gaul_2_name",
+          "primaryKey": true,
+          "primaryKeyPosition": 1,
+          "logicalType": "string",
+          "required": true,
+          "businessName": "district",
+          "description": "District: the official GAUL level 2 name; in Timor-Leste, the municipality's GAUL level 1 name, with Atauro on its own. Districts are matched by name, never by code.",
+          "synonyms": [
+            {
+              "synonym": "district"
+            },
+            {
+              "synonym": "county"
+            },
+            {
+              "synonym": "area"
+            }
+          ]
+        },
+        {
+          "name": "date",
+          "primaryKey": true,
+          "primaryKeyPosition": 2,
+          "logicalType": "date",
+          "required": true,
+          "businessName": "month",
+          "description": "The month, as its first day at midnight UTC. The current month is in the data while its landings come in; views stop at the last complete month.",
+          "synonyms": [
+            {
+              "synonym": "month"
+            },
+            {
+              "synonym": "date"
+            },
+            {
+              "synonym": "period"
+            }
+          ]
+        },
+        {
+          "name": "habitat",
+          "primaryKey": true,
+          "primaryKeyPosition": 3,
+          "logicalType": "string",
+          "required": true,
+          "businessName": "habitat",
+          "description": "Where the trip fished, as the survey form asks it: reef, open sea, seagrass, mangrove, shore, FAD and others; the answers differ a little between countries. Trips with no answer are left out, so Kenya's are KEFS trips only.",
+          "synonyms": [
+            {
+              "synonym": "habitat"
+            },
+            {
+              "synonym": "fishing ground"
+            },
+            {
+              "synonym": "fishing ground type"
+            }
+          ]
+        },
+        {
+          "name": "catch_taxon",
+          "primaryKey": true,
+          "primaryKeyPosition": 4,
+          "logicalType": "string",
+          "required": true,
+          "businessName": "taxon",
+          "description": "Taxon: the scientific name of a species, genus or family; empty for unidentified catch. taxa_traits links it to its ASFIS code.",
+          "synonyms": [
+            {
+              "synonym": "species"
+            },
+            {
+              "synonym": "taxon"
+            },
+            {
+              "synonym": "fish"
+            },
+            {
+              "synonym": "species group"
+            }
+          ]
+        },
+        {
+          "name": "catch_kg",
+          "logicalType": "number",
+          "required": true,
+          "description": "Recorded catch of the taxon from the habitat at surveyed landings. Adds up.",
+          "customProperties": [
+            {
+              "property": "unit",
+              "value": "kg"
+            }
+          ]
+        },
+        {
+          "name": "n_trips",
+          "logicalType": "integer",
+          "required": true,
+          "description": "Surveyed trips to the habitat that landed the taxon. A trip that landed several taxa counts in each, so trips do not add up across taxa.",
+          "customProperties": [
+            {
+              "property": "unit",
+              "value": "trips"
+            }
+          ]
+        }
+      ],
+      "customProperties": [
+        {
+          "property": "caveats",
+          "value": [
+            "Recorded catch by habitat and taxon is the catch of the surveyed landings only, a small part of the total; in Kenya it is the identified sample of each catch.",
+            "Trips (n_trips) do not add up across taxa: a trip that landed several taxa counts in each.",
+            "Only trips whose form records a habitat: Kenya's WCS forms do not ask."
+          ]
+        }
+      ]
+    },
+    {
       "name": "length_summaries",
       "physicalName": "length_summaries",
       "physicalType": "collection",
@@ -666,7 +950,7 @@
           "logicalType": "string",
           "required": true,
           "businessName": "district",
-          "description": "District: the official GAUL level 2 name. Districts are matched by name, never by code.",
+          "description": "District: the official GAUL level 2 name; in Timor-Leste, the municipality's GAUL level 1 name, with Atauro on its own. Districts are matched by name, never by code.",
           "synonyms": [
             {
               "synonym": "district"
@@ -805,7 +1089,7 @@
       "physicalName": "taxa_traits",
       "physicalType": "collection",
       "logicalType": "object",
-      "description": "FishBase and SeaLifeBase traits of each taxon the country has landed, among the species recorded in FAO areas 51 and 57. A code spanning several species takes their median and range; the species-level fields are set only for a one-species code. Every trait is missing when FishBase had nothing. Since coasts 4.15.0.",
+      "description": "FishBase and SeaLifeBase traits of each taxon the country has landed, among the species recorded in FAO areas 51 and 57 (57 and 71 in Timor-Leste). A code spanning several species takes their median and range; the species-level fields are set only for a one-species code. Every trait is missing when FishBase had nothing, except the nutrients (since coasts 4.30.0): octopus, squid and cuttlefish, shrimps, swimming crabs, lobsters and clams, and the crab and lobster codes not split into species, take FAO food-composition values instead of FishBase's; another code FishBase has nothing for takes its family's median, and fish not identified to species (MZZ) the median of the country's bony fish. Since coasts 4.15.0.",
       "dataGranularityDescription": "One row per taxon, for the whole country and all months.",
       "properties": [
         {
@@ -920,6 +1204,83 @@
           "name": "class",
           "logicalType": "string",
           "description": "Taxonomic class; Elasmobranchii are sharks and rays."
+        },
+        {
+          "name": "protein_g",
+          "logicalType": "number",
+          "description": "Protein per 100 g of raw edible flesh: the median of FishBase's model over the code's species (Hicks et al. 2019), or for invertebrates and codes FishBase lacks another source (see the collection).",
+          "customProperties": [
+            {
+              "property": "unit",
+              "value": "g per 100 g"
+            }
+          ]
+        },
+        {
+          "name": "calcium_mg",
+          "logicalType": "number",
+          "description": "Calcium per 100 g of raw edible flesh: the median of FishBase's model over the code's species (Hicks et al. 2019), or for invertebrates and codes FishBase lacks another source (see the collection).",
+          "customProperties": [
+            {
+              "property": "unit",
+              "value": "mg per 100 g"
+            }
+          ]
+        },
+        {
+          "name": "iron_mg",
+          "logicalType": "number",
+          "description": "Iron per 100 g of raw edible flesh: the median of FishBase's model over the code's species (Hicks et al. 2019), or for invertebrates and codes FishBase lacks another source (see the collection).",
+          "customProperties": [
+            {
+              "property": "unit",
+              "value": "mg per 100 g"
+            }
+          ]
+        },
+        {
+          "name": "zinc_mg",
+          "logicalType": "number",
+          "description": "Zinc per 100 g of raw edible flesh: the median of FishBase's model over the code's species (Hicks et al. 2019), or for invertebrates and codes FishBase lacks another source (see the collection).",
+          "customProperties": [
+            {
+              "property": "unit",
+              "value": "mg per 100 g"
+            }
+          ]
+        },
+        {
+          "name": "selenium_ug",
+          "logicalType": "number",
+          "description": "Selenium per 100 g of raw edible flesh: the median of FishBase's model over the code's species (Hicks et al. 2019), or for invertebrates and codes FishBase lacks another source (see the collection).",
+          "customProperties": [
+            {
+              "property": "unit",
+              "value": "µg per 100 g"
+            }
+          ]
+        },
+        {
+          "name": "vitamin_a_ug",
+          "logicalType": "number",
+          "description": "Vitamin A per 100 g of raw edible flesh: the median of FishBase's model over the code's species (Hicks et al. 2019), or for invertebrates and codes FishBase lacks another source (see the collection).",
+          "customProperties": [
+            {
+              "property": "unit",
+              "value": "µg per 100 g"
+            }
+          ]
+        },
+        {
+          "name": "omega3_g",
+          "logicalType": "number",
+          "description": "Omega-3 fatty acids per 100 g of raw edible flesh: the median of FishBase's model over the code's species (Hicks et al. 2019), or for invertebrates and codes FishBase lacks another source (see the collection).",
+          "customProperties": [
+            {
+              "property": "unit",
+              "value": "g per 100 g"
+            }
+          ]
         }
       ]
     }
@@ -936,7 +1297,7 @@
         "Every view stops at the last complete month: the current month is left out while its landings come in.",
         "Figures resting on fewer than 10 landings are thin and can swing widely from one month to the next.",
         "Recorded figures describe the surveyed landings, not the whole fleet.",
-        "Estimated figures exist only for district-months with at least 10 surveyed trips, and leave out fishing without boats, such as gleaning on foot.",
+        "Estimated figures exist only for district-months with at least 10 surveyed trips (in Timor-Leste, for every municipality and month from 2018, from its own model), and leave out fishing without boats, such as gleaning on foot.",
         "Values are as reported at the landing site, not adjusted for inflation."
       ]
     }

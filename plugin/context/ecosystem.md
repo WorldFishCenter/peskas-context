@@ -17,7 +17,7 @@ Active:
 | `peskas.timor.data.pipeline` | Timor-Leste: KoBo landings + PDS, public data, Dataverse | R package |
 | `peskas-api` | Serves the countries' landings (validated/raw trips) and district-months parquet from GCS | Python FastAPI + DuckDB, Cloud Run |
 | `peskas-validation` | Management/validation portal (repo remote: `peskas.zanzibar.validation`) | React/Vite + Express, Vercel |
-| `peskas.dashboard` | Multi-country portal, one Vercel project per `VITE_COUNTRY_CODE` (TZ/KE/MZ) | React/Vite + tRPC on Nitro, Turborepo, Vercel |
+| `peskas.dashboard` | Multi-country portal, one Vercel project per `VITE_COUNTRY_CODE` (TZ/KE/MZ; TL from 2.5.0, not yet deployed) | React/Vite + tRPC on Nitro, Turborepo, Vercel |
 | `peskas.timor.portal.v2` | Timor portal | React/Vite, Vercel |
 | `coasts` | WIO regional portal (coasts.peskas.org). Not the R package `peskas.coasts`, which produces its data | React/Vite, Vercel, no backend |
 | `tracks-explorer` | Fisher-facing tracks app | React/Vite + Capacitor, Vercel |
@@ -44,7 +44,7 @@ tracks-explorer ─► Mongo portal-* catch-events ─► peskas.coasts (fisher 
 peskas.coasts ─► Mongo portal + GCS peskas-coasts ─► daily JSON commit to public/data/ ─► coasts portal
 Timor only ─► GCS public-timor ─► peskas.timor.portal.v2
 Timor only ─► peskas-api-* bucket + peskas-api /metadata ─► Harvard Dataverse (monthly, one versioned dataset)
-coasts::export_portal (Timor: then export_api_district_months) ─► peskas-api-* bucket <country>/aggregated/ ─► peskas-api /data/district-months ─► peskas-validation
+coasts::export_portal (Timor: model estimates first, then export_api_district_months in its place) ─► peskas-api-* bucket <country>/aggregated/ ─► peskas-api /data/district-months ─► peskas-validation
 Kenya only ─► Mongo app[-dev] ─► peskas.kenya.bmu.dashboard
 peskas.coasts ─► Airtable frame collection_stats (weekly)
 ```

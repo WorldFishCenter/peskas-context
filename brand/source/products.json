@@ -30,6 +30,12 @@
    "flag": "timor-leste"
   },
   {
+   "file": "timor-leste-dashboard",
+   "name": "Timor-Leste",
+   "line": "Small-scale fisheries dashboard",
+   "flag": "timor-leste"
+  },
+  {
    "file": "coasts",
    "name": "Coasts",
    "line": "Comparing small-scale fisheries across countries"

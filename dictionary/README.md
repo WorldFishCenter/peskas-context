@@ -31,7 +31,7 @@ One description of the data the Peskas dashboards publish: what each collection 
 - `Rscript ../peskas-context/dictionary/prod_check.R`, run from a country pipeline: read-only against that country's `portal-prod`, the columns, measure names and one row per grain match `portal.odcs.json`.
 - `python golden.py`: asks AskFish, through a running dashboard (`--url`, default `http://localhost:3001`), questions the pages answer, and compares. One AI call each; `--page-only` prints the page's figures alone.
 
-The first two run by themselves every Monday and on each change here, against the dashboard's `dev` (`.github/workflows/dictionary.yaml`). `prod_check.R` runs after every portal export in the Kenya, Zanzibar and Mozambique pipelines, reading this folder from `main`. A failure turns the run red.
+The first two run by themselves every Monday and on each change here, against the dashboard's `dev` (`.github/workflows/dictionary.yaml`). `prod_check.R` runs after every portal export in the Kenya, Zanzibar, Mozambique and Timor pipelines, reading this folder from `main`. A failure turns the run red, so a coasts release that changes a portal collection and the matching change here reach `main` together, before the pipelines' next run: either one alone fails the check.
 
 The dashboard combines figures, for its pages and for AskFish, with the same code (`packages/api/src/lib/cells.ts`); AskFish asks for them (`aggregateOver`) and doesn't redo the maths; it may only turn them into shares, ratios or changes. `metrics.json` says how each measure combines, and `check.py` checks the dashboard agrees.
 
