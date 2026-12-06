@@ -5,7 +5,7 @@
       "description": "the landings behind each value",
       "caveat": "Landings count every surveyed trip, while an average may leave out the trips missing its value, so the combined figure is close to, not exactly, the average over all trips.",
       "measure": "n_submissions",
-      "from": { "monthly_summaries": "districts_summaries", "districts_summaries": "districts_summaries", "gear_summaries": "gear_summaries" }
+      "from": { "monthly_summaries": "districts_summaries", "districts_summaries": "districts_summaries", "gear_summaries": "gear_summaries", "habitat_summaries": "habitat_summaries" }
     },
     "catch": {
       "description": "the recorded catch behind each value",
@@ -16,7 +16,7 @@
   "methods": {
     "gps_tracker": {
       "label": "GPS tracker",
-      "description": "Census boats × trips per GPS-tracked boat × catch per surveyed trip, per district and month. Catch per trip is averaged by boat and gear group, each counting for its share of the census boats (coasts 4.20.0), so it is not the plain mean_catch_kg. A district-month needs tracked trips and surveyed landings. Its confidence comes from sampling_rate: high from 0.3, medium from 0.1, low below; below 0.1 the dashboard shows no change on a year earlier."
+      "description": "Census boats × trips per GPS-tracked boat × catch per surveyed trip, per district and month. Catch per trip is averaged by boat and gear group, each counting for its share of the census boats (coasts 4.20.0), so it is not the plain mean_catch_kg. A district-month needs tracked trips and surveyed landings. Its confidence comes from sampling_rate: high from 0.3, medium from 0.1, low below; below 0.1 the dashboard shows no change on a year earlier. Timor-Leste's figures come instead from its own model, which takes trips per boat from the tracker records of past years, for every municipality and month from 2018, and have no sampling_rate."
     },
     "fao_artfish": {
       "label": "FAO ARTFISH",

@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "0.8.0",
+  "catalogVersion": "0.9.0",
   "contractVersion": "1.0",
   "status": "generated_from_peskas_data_dictionary",
   "sourceEvidence": {
@@ -10,7 +10,7 @@
       "Every view stops at the last complete month: the current month is left out while its landings come in.",
       "Figures resting on fewer than 10 landings are thin and can swing widely from one month to the next.",
       "Recorded figures describe the surveyed landings, not the whole fleet.",
-      "Estimated figures exist only for district-months with at least 10 surveyed trips, and leave out fishing without boats, such as gleaning on foot.",
+      "Estimated figures exist only for district-months with at least 10 surveyed trips (in Timor-Leste, for every municipality and month from 2018, from its own model), and leave out fishing without boats, such as gleaning on foot.",
       "Values are as reported at the landing site, not adjusted for inflation.",
       "Averages combine weighted, as the dashboard does: weighted_mean_by_landings and weighted_mean_by_catch name the weight in each rollup's note.",
       "observedDocuments is not maintained and reads 0.",
@@ -48,6 +48,11 @@
       "name": "Mozambique",
       "iso3": "MOZ",
       "currencyCode": "MZN"
+    },
+    "TL": {
+      "name": "Timor-Leste",
+      "iso3": "TLS",
+      "currencyCode": "USD"
     }
   },
   "pageScopes": {
@@ -543,6 +548,12 @@
           "observedDocuments": 0
         },
         "MZ": {
+          "database": "portal-prod",
+          "collection": "monthly_summaries",
+          "status": "available",
+          "observedDocuments": 0
+        },
+        "TL": {
           "database": "portal-prod",
           "collection": "monthly_summaries",
           "status": "available",
@@ -1088,6 +1099,12 @@
           "collection": "districts_summaries",
           "status": "available",
           "observedDocuments": 0
+        },
+        "TL": {
+          "database": "portal-prod",
+          "collection": "districts_summaries",
+          "status": "available",
+          "observedDocuments": 0
         }
       },
       "queryPolicy": {
@@ -1101,7 +1118,7 @@
         "duplicateResolution": "one_row_per_grain"
       },
       "caveats": [
-        "A district-month with no landings has no row or a null value: it is a gap in data collection, not zero fishing."
+        "A district-month with no landings has no row or a null value: it is a gap in data collection, not zero fishing. In Timor-Leste such a month can still carry the model's estimates."
       ]
     },
     "gear_summary_district": {
@@ -1285,6 +1302,12 @@
           "observedDocuments": 0
         },
         "MZ": {
+          "database": "portal-prod",
+          "collection": "gear_summaries",
+          "status": "available",
+          "observedDocuments": 0
+        },
+        "TL": {
           "database": "portal-prod",
           "collection": "gear_summaries",
           "status": "available",
@@ -1524,6 +1547,12 @@
           "collection": "taxa_summaries",
           "status": "available",
           "observedDocuments": 0
+        },
+        "TL": {
+          "database": "portal-prod",
+          "collection": "taxa_summaries",
+          "status": "available",
+          "observedDocuments": 0
         }
       },
       "queryPolicy": {
@@ -1652,6 +1681,12 @@
           "observedDocuments": 0
         },
         "MZ": {
+          "database": "portal-prod",
+          "collection": "gear_taxa_summaries",
+          "status": "available",
+          "observedDocuments": 0
+        },
+        "TL": {
           "database": "portal-prod",
           "collection": "gear_taxa_summaries",
           "status": "available",

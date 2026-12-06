@@ -11,6 +11,7 @@
         ["og/zanzibar.png", "apps/isomorphic-i18n/public/og/tz.png"],
         ["og/kenya.png", "apps/isomorphic-i18n/public/og/ke.png"],
         ["og/mozambique.png", "apps/isomorphic-i18n/public/og/mz.png"],
+        ["og/timor-leste-dashboard.png", "apps/isomorphic-i18n/public/og/tl.png"],
         ["svg/peskas-logo.svg", ".github/images/peskas-logo.svg"],
         ["svg/peskas-logo-dark.svg", ".github/images/peskas-logo-dark.svg"]
       ]
